@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Salário por Dias Trabalhados</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --accent: #8b5cf6;
+      --accent-dark: #7c3aed;
+      --dark: #18222d;
+      --dark2: #1f2e3e;
+      --card: #243244;
+      --border: #2e3f52;
+      --text: #9eb4c6;
+      --muted: #5e7385;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 100%);
+      padding: 56px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+      top: -80px; left: 50%; transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 800; color: #c5d6e4; line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      color: var(--muted); font-size: 0.95rem;
+      max-width: 440px; margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .card-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    /* SALARY INPUT */
+    .salary-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+    }
+    .input-prefix {
+      position: absolute;
+      left: 13px; top: 50%; transform: translateY(-50%);
+      font-weight: 700; color: var(--accent); font-size: 0.95rem;
+      pointer-events: none;
+    }
+    .salary-input {
+      width: 100%;
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 14px 14px 36px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #c5d6e4;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .salary-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.1);
+    }
+    .salary-input::placeholder { color: var(--muted); font-weight: 400; }
+    .salary-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .salary-label { color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+
+    /* CALENDAR HEADER */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .cal-nav {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px; height: 32px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+    .cal-nav:hover { border-color: var(--accent); }
+    .period-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #c5d6e4;
+      text-align: center;
+      flex: 1;
+    }
+    .period-label span { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+
+    /* CALENDAR GRID */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 2px 0 7px;
+    }
+    .cal-day {
+      height: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: var(--dark2);
+      color: var(--text);
+      line-height: 1.1;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .cal-day:hover:not(.empty) { border-color: var(--accent); }
+    .cal-day.weekend { color: var(--muted); }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ede9fe;
+      font-weight: 600;
+      box-shadow: 0 1px 6px rgba(139,92,246,0.3);
+    }
+    .cal-day.today:not(.selected) {
+      border-color: rgba(139,92,246,0.4);
+      color: var(--accent);
+    }
+
+    /* COUNTER */
+    .cal-counter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .counter-info { display: flex; align-items: center; gap: 12px; }
+    .counter-num { font-size: 1.8rem; font-weight: 800; color: var(--accent); line-height: 1; }
+    .counter-text { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+    .counter-text strong { display: block; color: var(--text); font-size: 0.88rem; }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-clear:hover { border-color: #c0636363; color: #b07070; }
+
+    /* QUICK ACTIONS */
+    .cal-actions { display: flex; gap: 7px; margin-bottom: 14px; flex-wrap: wrap; }
+    .btn-action {
+      background: var(--dark2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-action:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* CALCULAR */
+    .btn-calc {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: #ede9fe;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-calc:hover { opacity: 0.85; }
+    .btn-calc:active { transform: scale(0.98); }
+
+    /* RESULTADO */
+    .result-box { display: none; animation: fadeUp 0.3s ease; }
+    .result-box.visible { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-main {
+      background: rgba(139,92,246,0.08);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 16px;
+      padding: 26px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .result-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .result-value {
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 800;
+      color: #c5d6e4;
+      line-height: 1;
+    }
+    .result-value em { color: var(--accent); font-style: normal; font-size: 0.55em; vertical-align: super; }
+    .result-sub { margin-top: 8px; color: var(--muted); font-size: 0.82rem; }
+    .breakdown {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .brow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.87rem;
+    }
+    .brow:last-child { border-bottom: none; }
+    .brow .bl { color: var(--muted); }
+    .brow .bv { font-weight: 600; color: var(--text); }
+    .brow .bv.green { color: var(--accent); }
+    .brow .bv.big { font-size: 1rem; font-weight: 800; color: var(--accent); }
+
+    .err { color: #b07070; font-size: 0.78rem; margin-top: 5px; display: none; }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 500px) {
+      .card { padding: 18px 14px; }
+      .result-value { font-size: 1.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <h1>Salário por<br><span>dias trabalhados</span></h1>
+    <p>Selecione os dias no calendário do mês e calcule o proporcional na hora.</p>
+  </section>
+
+  <main class="main">
+
+    <!-- SALÁRIO -->
+    <div class="card">
+      <div class="card-title">Salário Bruto Mensal</div>
+      <div class="salary-row">
+        <div class="input-wrap">
+          <span class="input-prefix">R$</span>
+          <input class="salary-input" type="number" id="salario" placeholder="0,00" min="0" step="0.01" />
+        </div>
+        <div class="salary-label">Salário mensal<br>integral</div>
+      </div>
+      <div class="err" id="err-salario">Informe o salário bruto para calcular.</div>
+    </div>
+
+    <!-- CALENDÁRIO -->
+    <div class="card">
+      <div class="card-title">Dias Trabalhados</div>
+
+      <div class="cal-header">
+        <button class="cal-nav" id="prev-month">&#8249;</button>
+        <div class="period-label" id="period-label">...</div>
+        <button class="cal-nav" id="next-month">&#8250;</button>
+      </div>
+
+      <div class="cal-actions">
+        <button class="btn-action" id="sel-weekdays">Dias úteis</button>
+        <button class="btn-action" id="sel-all">Todos os dias</button>
+        <button class="btn-action" id="sel-clear">Limpar</button>
+      </div>
+
+      <div class="cal-grid" id="cal-grid"></div>
+
+      <div class="cal-counter">
+        <div class="counter-info">
+          <div class="counter-num" id="count-dias">0</div>
+          <div class="counter-text">
+            <strong id="count-label">dias selecionados</strong>
+            <span id="count-period-days">de 30 dias no mês</span>
+          </div>
+        </div>
+        <button class="btn-clear" id="btn-clear">Limpar</button>
+      </div>
+    </div>
+
+    <!-- BOTÃO -->
+    <button class="btn-calc" onclick="calcular()">Calcular Salário Proporcional</button>
+
+    <!-- RESULTADO -->
+    <div class="result-box" id="resultado">
+      <div class="result-main">
+        <div class="result-label">Valor a Receber</div>
+        <div class="result-value" id="r-valor"><em>R$</em> 0,00</div>
+        <div class="result-sub" id="r-sub">-</div>
+      </div>
+      <div class="breakdown">
+        <div class="brow">
+          <span class="bl">Salário bruto mensal</span>
+          <span class="bv" id="r-bruto">R$ 0,00</span>
+        </div>
+        <div class="brow">
+          <span class="bl">Total de dias no mês</span>
+          <span class="bv" id="r-total-dias">30</span>
+        </div>
+        <div class="brow">
+          <span class="bl">Dias trabalhados</span>
+          <span class="bv green" id="r-dias-trab">0</span>
+        </div>
+        <div class="brow">
+          <span class="bl">Valor por dia</span>
+          <span class="bv" id="r-por-dia">R$ 0,00</span>
+        </div>
+        <div class="brow">
+          <span class="bl"><strong>Salário proporcional</strong></span>
+          <span class="bv big" id="r-prop">R$ 0,00</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>&copy; 2026 Calculadora de Salário - Os valores são estimativas para fins de consulta.</footer>
+
+  <script>
+    const today = new Date();
+    const MONTHS_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    const WEEKDAYS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+    let currentMonth = today.getMonth();
+    let currentYear  = today.getFullYear();
+
+    const selectedDays = new Set();
+
+    function daysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function dateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function getSelectedCount() {
+      const total = daysInMonth(currentYear, currentMonth);
+      let c = 0;
+      for (let day = 1; day <= total; day++) {
+        if (selectedDays.has(dateKey(currentYear, currentMonth, day))) c++;
+      }
+      return c;
+    }
+
+    function updateCounter() {
+      const count = getSelectedCount();
+      const total = daysInMonth(currentYear, currentMonth);
+      document.getElementById('count-dias').textContent = count;
+      document.getElementById('count-label').textContent = count === 1 ? 'dia selecionado' : 'dias selecionados';
+      document.getElementById('count-period-days').textContent = `de ${total} dias no mês`;
+    }
+
+    function renderCal() {
+      const grid  = document.getElementById('cal-grid');
+      const label = document.getElementById('period-label');
+      const total = daysInMonth(currentYear, currentMonth);
+
+      label.innerHTML = `${MONTHS_FULL[currentMonth]} <span>${currentYear}</span>`;
+
+      grid.innerHTML = '';
+
+      WEEKDAYS.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'cal-weekday';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDow = new Date(currentYear, currentMonth, 1).getDay();
+      for (let i = 0; i < firstDow; i++) {
+        const el = document.createElement('div');
+        el.className = 'cal-day empty';
+        grid.appendChild(el);
+      }
+
+      for (let day = 1; day <= total; day++) {
+        const key = dateKey(currentYear, currentMonth, day);
+        const dateObj = new Date(currentYear, currentMonth, day);
+        const dow = dateObj.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const isToday   = dateObj.toDateString() === today.toDateString();
+
+        const el = document.createElement('div');
+        el.className = 'cal-day' +
+          (isWeekend ? ' weekend' : '') +
+          (isToday   ? ' today'   : '') +
+          (selectedDays.has(key) ? ' selected' : '');
+        el.textContent = day;
+
+        el.addEventListener('click', () => {
+          if (selectedDays.has(key)) {
+            selectedDays.delete(key);
+            el.classList.remove('selected');
+          } else {
+            selectedDays.add(key);
+            el.classList.add('selected');
+          }
+          updateCounter();
+        });
+
+        grid.appendChild(el);
+      }
+
+      updateCounter();
+    }
+
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderCal();
+    });
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderCal();
+    });
+
+    document.getElementById('sel-weekdays').addEventListener('click', () => {
+      const total = daysInMonth(currentYear, currentMonth);
+      for (let day = 1; day <= total; day++) {
+        const dow = new Date(currentYear, currentMonth, day).getDay();
+        if (dow !== 0 && dow !== 6) selectedDays.add(dateKey(currentYear, currentMonth, day));
+      }
+      renderCal();
+    });
+    document.getElementById('sel-all').addEventListener('click', () => {
+      const total = daysInMonth(currentYear, currentMonth);
+      for (let day = 1; day <= total; day++) selectedDays.add(dateKey(currentYear, currentMonth, day));
+      renderCal();
+    });
+    function limparDias() {
+      const total = daysInMonth(currentYear, currentMonth);
+      for (let day = 1; day <= total; day++) selectedDays.delete(dateKey(currentYear, currentMonth, day));
+      renderCal();
+    }
+    document.getElementById('btn-clear').addEventListener('click', limparDias);
+    document.getElementById('sel-clear').addEventListener('click', limparDias);
+
+    function fmt(v) {
+      return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    async function calcular() {
+      const salario = parseFloat(document.getElementById('salario').value);
+      const errEl   = document.getElementById('err-salario');
+      if (!salario || salario <= 0) {
+        errEl.style.display = 'block';
+        document.getElementById('salario').focus();
+        return;
+      }
+      errEl.style.display = 'none';
+
+      const diasTrab = getSelectedCount();
+      if (diasTrab === 0) {
+        alert('Selecione pelo menos um dia trabalhado no calendário.');
+        return;
+      }
+
+      const totalDias = daysInMonth(currentYear, currentMonth);
+
+      let data;
+      try {
+        const resp = await fetch('/calcular', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            salario,
+            dias_trabalhados: diasTrab,
+            total_dias: totalDias,
+          }),
+        });
+        data = await resp.json();
+        if (!resp.ok) {
+          alert(data.erro || 'Erro ao calcular.');
+          return;
+        }
+      } catch (e) {
+        alert('Não foi possível conectar ao servidor.');
+        return;
+      }
+
+      document.getElementById('r-valor').innerHTML = `<em>R$</em> ${fmt(data.salario_proporcional)}`;
+      document.getElementById('r-sub').textContent =
+        `${data.dias_trabalhados} dia${data.dias_trabalhados > 1 ? 's' : ''} trabalhado${data.dias_trabalhados > 1 ? 's' : ''} - ` +
+        `${MONTHS_FULL[currentMonth]} de ${currentYear}`;
+      document.getElementById('r-bruto').textContent      = `R$ ${fmt(data.salario_bruto)}`;
+      document.getElementById('r-total-dias').textContent = data.total_dias;
+      document.getElementById('r-dias-trab').textContent  = data.dias_trabalhados;
+      document.getElementById('r-por-dia').textContent    = `R$ ${fmt(data.valor_por_dia)}`;
+      document.getElementById('r-prop').textContent       = `R$ ${fmt(data.salario_proporcional)}`;
+
+      const box = document.getElementById('resultado');
+      box.classList.remove('visible');
+      void box.offsetWidth;
+      box.classList.add('visible');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('salario').addEventListener('keydown', e => {
+      if (e.key === 'Enter') calcular();
+    });
+
+    renderCal();
+  </script>
+</body>
+</html>
