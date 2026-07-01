@@ -538,9 +538,10 @@
     }
 
     async function calcular() {
-      const salario = parseFloat(document.getElementById('salario').value);
+      const salarioInput = document.getElementById('salario').value;
+      const salario = parseFloat(salarioInput);
       const errEl   = document.getElementById('err-salario');
-      if (!salario || salario <= 0) {
+      if (salarioInput === '' || !Number.isFinite(salario) || salario <= 0) {
         errEl.style.display = 'block';
         document.getElementById('salario').focus();
         return;
@@ -552,8 +553,16 @@
         alert('Selecione pelo menos um dia trabalhado no calendário.');
         return;
       }
+      if (diasTrab > 31) {
+        alert('Quantidade de dias trabalhados inválida.');
+        return;
+      }
 
       const totalDias = daysInMonth(currentYear, currentMonth);
+      if (!Number.isInteger(totalDias) || totalDias < 1 || totalDias > 31) {
+        alert('Total de dias do mês inválido.');
+        return;
+      }
 
       let data;
       try {

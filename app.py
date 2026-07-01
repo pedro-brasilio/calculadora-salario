@@ -1,6 +1,9 @@
+import math
+
 from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 
 @app.route('/')
@@ -10,21 +13,30 @@ def index():
 
 @app.route('/calcular', methods=['POST'])
 def calcular():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({'erro': 'Envie dados JSON válidos.'}), 400
 
     try:
         salario = float(data.get('salario'))
         dias_trabalhados = int(data.get('dias_trabalhados'))
         total_dias = int(data.get('total_dias'))
-    except (TypeError, ValueError):
-        return jsonify({'erro': 'Dados inválidos.'}), 400
 
-    if salario <= 0:
-        return jsonify({'erro': 'Informe um salário válido.'}), 400
-    if total_dias <= 0:
-        return jsonify({'erro': 'Total de dias do mês inválido.'}), 400
-    if dias_trabalhados <= 0 or dias_trabalhados > total_dias:
-        return jsonify({'erro': 'Quantidade de dias trabalhados inválida.'}), 400
+        if not math.isfinite(salario) or salario < 0:
+            return jsonify({'erro': 'Salário inválido.'}), 400
+
+        if dias_trabalhados < 0 or dias_trabalhados > 31:
+            return jsonify({'erro': 'Quantidade de dias trabalhados inválida.'}), 400
+
+        if total_dias < 1 or total_dias > 31:
+            return jsonify({'erro': 'Total de dias do mês inválido.'}), 400
+
+        if dias_trabalhados > total_dias:
+            return jsonify({'erro': 'Dias trabalhados não podem exceder o total de dias do mês.'}), 400
+
+    except (TypeError, ValueError):
+        return jsonify({'erro': 'Preencha os campos corretamente.'}), 400
 
     valor_por_dia = salario / total_dias
     proporcional = valor_por_dia * dias_trabalhados
@@ -39,4 +51,4 @@ def calcular():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=False)
