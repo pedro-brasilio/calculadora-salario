@@ -1,8 +1,12 @@
 import math
+import os
 
 from flask import Flask, render_template, request, jsonify
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_DIR = os.path.join(BASE_DIR, '..', 'frontend')
+
+app = Flask(__name__, template_folder=os.path.join(FRONTEND_DIR, 'templates'))
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
 

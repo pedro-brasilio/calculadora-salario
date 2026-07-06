@@ -39,11 +39,15 @@ salário proporcional = valor por dia × dias trabalhados
 
 ```text
 calculadora-salario/
-├── app.py
-├── requirements.txt
+├── backend/
+│   ├── app.py
+│   ├── requirements.txt
+│   └── test_app.py
+├── frontend/
+│   └── templates/
+│       └── index.html
 ├── .gitignore
-└── templates/
-    └── index.html
+└── README.md
 ```
 
 ## Como executar o projeto
@@ -74,12 +78,13 @@ source venv/bin/activate
 ### 3. Instale as dependências
 
 ```bash
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 ```
 
 ### 4. Execute a aplicação
 
 ```bash
+cd backend
 python app.py
 ```
 
