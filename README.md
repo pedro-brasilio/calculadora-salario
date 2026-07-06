@@ -30,7 +30,6 @@ salário proporcional = valor por dia × dias trabalhados
 ## Tecnologias utilizadas
 
 - Python
-- Flask
 - HTML
 - CSS
 - JavaScript
